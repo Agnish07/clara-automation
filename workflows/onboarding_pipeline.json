@@ -1,0 +1,404 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/process",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filename\": \"cleaned_demo_1.txt\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9beb34f2-658e-4154-af5e-23ef9e8878fd",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: $json.summary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "2edafa2d-ff12-4690-8f26-b8d0217e1af4",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const now = new Date();\nconst timestamp = now.toISOString().replace(/[:.]/g, \"-\");\n\nreturn {\n  json: {\n    ...$json,\n    version: timestamp\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "dee62024-f4eb-4877-9b40-9fbf0d78c7e2",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const company = $json.company_name || \"account\";\n\nconst accountId = company\n  .toLowerCase()\n  .replace(/[^a-z0-9]/g, \"_\")\n  .replace(/_+/g, \"_\");\n\nreturn {\n  json: {\n    ...$json,\n    account_id: accountId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "3e2ce082-c059-4af7-8f9a-1888a26769ef",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const company = $json.summary?.company_name || $json.company_name || \"unknown_company\";\n\nconst accountId = company\n  .toLowerCase()\n  .replace(/[^a-z0-9]/g, \"_\")\n  .replace(/_+/g, \"_\");\n\nreturn {\n  json: {\n    account_id: accountId,\n    file_path: `outputs/accounts/${accountId}/v2/memo.json`,\n    memo: $json.summary || $json\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "b5f67a87-8b13-4db2-8308-b5719e0b15bd",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $json.account_id;\n\nreturn {\n  json: {\n    account_id: accountId,\n    agent: {\n      company_name: $json.memo.company_name,\n      voice: \"alloy\",\n      business_hours: $json.memo.business_hours,\n      services_supported: $json.memo.services_supported,\n      after_hours_flow: $json.memo.after_hours_flow_summary,\n      office_hours_flow: $json.memo.office_hours_flow_summary\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "0efe6b66-5036-42f9-b42e-7da1ba4fde49",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "agent",
+        "options": {
+          "fileName": "agent.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "13d38b1f-8834-4c04-af43-1a24867da6c8",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=outputs/accounts/{{$json.account_id}}/v2/agent.json",
+        "options": {
+          "append": true
+        }
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2080,
+        0
+      ],
+      "id": "ee5d762c-df9e-4c89-9e3e-db269a7b1274",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    account_id: $node[\"Code in JavaScript4\"].json.account_id\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "30441c8f-374e-4c00-8e97-772fe2e8a1b5",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $node[\"Code in JavaScript3\"].json.account_id;\n\nconst timestamp = new Date()\n  .toISOString()\n  .replace(/[:.]/g, \"-\");\n\nreturn {\n  json: {\n    account_id: accountId,\n    file_path: `outputs/accounts/${accountId}/v2/versions/memo_${timestamp}.json`\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        0
+      ],
+      "id": "7c06ae1a-0172-4b54-88ef-87e19adc58e2",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{$json.file_path}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        0
+      ],
+      "id": "8e580666-153d-4d88-a58c-ee0c084916a5",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $json.account_id;\n\nconst timestamp = new Date()\n  .toISOString()\n  .replace(/[:.]/g, \"-\");\n\nreturn {\n  json: {\n    file_path: `outputs/accounts/${accountId}/v2/versions/agent_${timestamp}.json`\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        0
+      ],
+      "id": "7c751301-93f8-4fe6-94f7-e82949ab4634",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{$json.file_path}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2496,
+        0
+      ],
+      "id": "d9575888-3cec-4381-9cb2-a60540d62a17",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "onboarding-update",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7c15cabf-fca8-4545-9f1d-6f7591d0634d",
+      "name": "Webhook",
+      "webhookId": "f7a5dbc3-3d7e-4146-879f-d7f11741e493"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=outputs/accounts/{{$json.account_id}}/v2/memo.json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "9fdc99fd-222e-4bd8-9c8d-1efafb0df06b",
+      "name": "Read/Write Files from Disk3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk3": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6e3ff1e5-0a68-4074-ab52-88397b7e8a37",
+  "meta": {
+    "instanceId": "4f81337cc0677ce01b4d2e11a090c623c19d1a3eed95439b2770ca5dad330841"
+  },
+  "id": "vYG3GnL3gjwM68MS",
+  "tags": []
+}
