@@ -6,7 +6,7 @@ import requests
 
 app = Flask(__name__)
 
-N8N_WEBHOOK = "http://localhost:5678/webhook-test/process-call"
+N8N_WEBHOOK = "http://localhost:5678/webhook/process-call"
 
 @app.route("/process", methods=["POST"])
 def process_file():
