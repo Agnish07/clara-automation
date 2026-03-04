@@ -1,0 +1,23 @@
+{
+  "account_id": "ben_s_electric_solutions",
+  "from_version": "v1",
+  "to_version": "v2",
+  "changes": [
+    {
+      "field": "business_hours",
+      "description": "Business hours confirmed during onboarding"
+    },
+    {
+      "field": "emergency_definition",
+      "description": "GNM pressure washing defined as emergency case"
+    },
+    {
+      "field": "routing_rules",
+      "description": "Updated routing logic after onboarding call"
+    },
+    {
+      "field": "agent_configuration",
+      "description": "Agent prompt regenerated with updated onboarding data"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+Here's a summary of the sales call:
+
+1.  **Client Name:** Ben
+2.  **Business Type:** Electrical Solutions / Electrical Contractor (based on "Ben's electric solutions team dot com" and service call details).
+3.  **Key Requirements:**
+    *   AI agent (Clara) to answer incoming calls for new clients, small jobs, and service calls.
+    *   Ability for Clara to transfer calls to Ben if a client specifically requests to speak with him (requires Ben to set up a separate second phone number).
+    *   Clara to mention service call fees ($115 call-out fee + $98/hour for residential, billed in half-hour increments) *only if asked* by the caller.
+    *   Notifications (email and SMS) for all new calls to be sent to info@benselectricsolutionsteam.com and Ben's main phone number.
+    *   After-hours handling: No emergency calls generally, except for a specific property management client (GNM Pressure Washing, managing Chevron/SOS gas stations) for whom calls should be patched through to Ben. All other after-hours calls to receive a "get back to you next business day" message.
+    *   Clara to operate during business hours: Monday to Friday, 8:00 AM - 4:30 PM.
+    *   The system needs to be tested by Ben before going live to ensure desired behavior.
+4.  **Pricing Details:**
+    *   Ben has signed a contract for a 12-month term, which locks in the current price if he continues services.
+    *   The initial discussion was for a 3-month start.
+    *   Billing team is processing the card details shared.
+5.  **Special Conditions:**
+    *   **Initial Call Forwarding:** Until Ben sets up his second, dedicated personal number, calls will be forwarded to Clara only if Ben does not answer or declines the call on his main line (Android setup).
+    *   **Live Call Transfer:** Once Ben has a second number, Clara can be the first point of contact and transfer urgent calls to that second number.
+    *   **After-Hours Exceptions:** Specific client GNM Pressure Washing (managing gas stations) requires calls to be patched through to Ben even after hours; other after-hours calls will be deferred.
+    *   Ben hopes to have his second number active by Friday for ideal setup.
+6.  **Next Steps:**
+    *   Paven (new dedicated point of contact) will complete the agent configuration based on the call details.
+    *   Paven will send Ben an email today with the dashboard link and the agent's test number.
+    *   Ben is to make test calls to the agent and observe the responses and dashboard notifications.
+    *   Friday meeting to review test results, make any necessary changes, and walk Ben through the dashboard features.
+    *   After Friday's meeting, the plan is to configure the main business line to forward calls to Clara to go live.
+    *   Ongoing calibration to refine call handling and minimize unwanted calls (spam, sales).
+7.  **Meeting Scheduled:**
+    *   **Date:** This Friday
+    *   **Time:** 2:00 PM
+    *   **Duration:** ~15-20 minutes
