@@ -2,31 +2,21 @@
   "name": "My workflow",
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [0, 0],
-      "id": "01a926f1-269a-4f86-8d99-27eb7db6df29",
-      "name": "When clicking ‘Execute workflow’"
-    },
-    {
       "parameters": {
         "method": "POST",
         "url": "http://host.docker.internal:5001/process",
         "sendBody": true,
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "filename",
-              "value": "cleaned_demo_1.txt"
-            }
-          ]
-        }
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"filename\": \"cleaned_demo_1.txt\"\n}",
+        "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [208, 0],
-      "id": "5ff80914-a78d-42ab-aeab-03d7fde5259a",
+      "position": [
+        416,
+        0
+      ],
+      "id": "88f84c2e-b006-486b-82f2-1894691c52fd",
       "name": "HTTP Request"
     },
     {
@@ -36,8 +26,11 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [416, 0],
-      "id": "95b1c331-0980-48f7-b039-66ea552529ba",
+      "position": [
+        624,
+        0
+      ],
+      "id": "78e39edc-3707-4a04-8e7f-3e5c74be67ad",
       "name": "Code in JavaScript"
     },
     {
@@ -47,45 +40,180 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [624, 0],
-      "id": "b3d945db-e75a-4232-ac2f-7b628dfb00d4",
+      "position": [
+        832,
+        0
+      ],
+      "id": "86d5f208-c716-4fca-beaa-89f0b507cdd9",
       "name": "Code in JavaScript1"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const jsonString = JSON.stringify($json, null, 2);\n\nreturn {\n  json: {},\n  binary: {\n    data: {\n      data: Buffer.from(jsonString).toString('base64'),\n      mimeType: 'application/json',\n      fileName: 'account_memo.json'\n    }\n  }\n};"
+        "jsCode": "const company = $json.company_name || \"account\";\n\nconst accountId = company\n  .toLowerCase()\n  .replace(/[^a-z0-9]/g, \"_\")\n  .replace(/_+/g, \"_\");\n\nreturn {\n  json: {\n    ...$json,\n    account_id: accountId\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [832, 0],
-      "id": "f3313286-8097-41e8-936a-801079bda194",
+      "position": [
+        1040,
+        0
+      ],
+      "id": "edd4c198-abe5-4286-8f12-3b9a69433547",
       "name": "Code in JavaScript2"
     },
     {
       "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const company = $json.company_name;\n\nconst accountId = company\n  .toLowerCase()\n  .replace(/[^a-z0-9]/g, \"_\")\n  .replace(/_+/g, \"_\");\n\nreturn {\n  json: {\n    account_id: accountId,\n    file_path: `outputs/accounts/${accountId}/v1/memo.json`,\n    memo: $json\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "6e740733-3442-4aa7-ab19-4ec706a38c21",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $json.account_id;\n\nreturn {\n  json: {\n    account_id: accountId,\n    agent: {\n      company_name: $json.memo.company_name,\n      voice: \"alloy\",\n      business_hours: $json.memo.business_hours,\n      services_supported: $json.memo.services_supported,\n      after_hours_flow: $json.memo.after_hours_flow_summary,\n      office_hours_flow: $json.memo.office_hours_flow_summary\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        0
+      ],
+      "id": "684e80eb-e3ec-49a4-98e4-0a963a104970",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "agent",
+        "options": {
+          "fileName": "agent.json"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "e1df419a-e7ad-4596-8e4e-9938cf2000ba",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
         "operation": "write",
-        "fileName": "/home/node/files/test.json"
+        "fileName": "=outputs/accounts/{{$json.account_id}}/v1/agent.json",
+        "options": {
+          "append": true
+        }
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
-      "position": [1040, 0],
-      "id": "d7e07c20-3204-44d5-a41a-c3b8de057bb3",
+      "position": [
+        2080,
+        0
+      ],
+      "id": "3174607a-5abb-4be0-b7b0-69144acf9c03",
+      "name": "Read/Write Files from Disk1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return {\n  json: {\n    account_id: $node[\"Code in JavaScript4\"].json.account_id\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1872,
+        0
+      ],
+      "id": "dc295ec1-ffb5-4a92-9313-f670ed88c495",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $node[\"Code in JavaScript3\"].json.account_id;\n\nconst timestamp = new Date()\n  .toISOString()\n  .replace(/[:.]/g, \"-\");\n\nreturn {\n  json: {\n    account_id: accountId,\n    file_path: `outputs/accounts/${accountId}/v1/versions/memo_${timestamp}.json`\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2704,
+        0
+      ],
+      "id": "25227bb0-7e58-4713-9bc7-477e3d9b93c7",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{$json.file_path}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2912,
+        0
+      ],
+      "id": "bbdf8757-c6bd-4253-a6fc-4c971554c9c3",
       "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const accountId = $json.account_id;\n\nconst timestamp = new Date()\n  .toISOString()\n  .replace(/[:.]/g, \"-\");\n\nreturn {\n  json: {\n    file_path: `outputs/accounts/${accountId}/v1/versions/agent_${timestamp}.json`\n  },\n  binary: $binary\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2288,
+        0
+      ],
+      "id": "f966252c-5daa-46a8-bc29-bab5503693eb",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{$json.file_path}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2496,
+        0
+      ],
+      "id": "f21e85d8-68f9-48a5-ac74-02a43761cb1f",
+      "name": "Read/Write Files from Disk2"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "process-call",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a7bc2614-430d-4689-93e6-29f8af7fba07",
+      "name": "Webhook",
+      "webhookId": "f7a5dbc3-3d7e-4146-879f-d7f11741e493"
     }
   ],
+  "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "HTTP Request": {
       "main": [
         [
@@ -123,7 +251,106 @@
       "main": [
         [
           {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
             "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
             "type": "main",
             "index": 0
           }
@@ -131,9 +358,16 @@
       ]
     }
   },
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "availableInMCP": false
-  }
+  },
+  "versionId": "879620d5-2b1b-40f0-a74c-f05957c329fb",
+  "meta": {
+    "instanceId": "4f81337cc0677ce01b4d2e11a090c623c19d1a3eed95439b2770ca5dad330841"
+  },
+  "id": "OIOpx2vSQXEtliHW",
+  "tags": []
 }
