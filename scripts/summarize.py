@@ -11,6 +11,12 @@ filename = sys.argv[1]
 with open(filename, "r") as f:
     transcript = f.read()
 
+max_chars = 12000
+
+if len(transcript) > max_chars:
+    start = len(transcript) // 4
+    transcript = transcript[start:start + max_chars]
+
 prompt = f"""
 Extract structured data from this call transcript.
 
@@ -44,6 +50,8 @@ Replace spaces and punctuation with underscores.
 Example:
 "Ben's Electric Solutions"
 → "ben_s_electric_solutions"
+
+If a field is not present in the transcript, return "unknown" instead of leaving it blank.
 
 Rules:
 - Do NOT hallucinate.
