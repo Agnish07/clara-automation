@@ -6,7 +6,7 @@ import requests
 
 app = Flask(__name__)
 
-N8N_WEBHOOK = "http://localhost:5678/webhook/process-call"
+N8N_WEBHOOK = "http://localhost:5678/webhook-test/process-call"
 
 @app.route("/process", methods=["POST"])
 def process_file():
@@ -89,7 +89,7 @@ def onboarding_update():
         summary_json = json.loads(output_text)
 
         n8n_response = requests.post(
-            "http://localhost:5678/webhook/onboarding-update",
+            "http://localhost:5678/webhook-test/onboarding-update",
             json=summary_json
         )
 
